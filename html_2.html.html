@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tyrone Cheat — FiveM Cheat Client</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap');
+    
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    
+    @keyframes float-up {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes drift-pan {
+      0% { transform: scale(1) translate(0, 0); }
+      100% { transform: scale(1.1) translate(-2%, -2%); }
+    }
+    
+    @keyframes float-blob {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(3%, 3%) scale(1.05); }
+    }
+    
+    @keyframes sheen-sweep {
+      0% { transform: translateX(-100%) skewX(-15deg); }
+      100% { transform: translateX(200%) skewX(-15deg); }
+    }
+    
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+    
+    .animate-float-up { animation: float-up 0.6s ease-out; }
+    .animate-drift-pan { animation: drift-pan 20s ease-in-out infinite alternate; }
+    .animate-float-blob { animation: float-blob 20s ease-in-out infinite; }
+    .animate-sheen-sweep { animation: sheen-sweep 8s ease-in-out infinite; }
+    .animate-twinkle { animation: twinkle 4s ease-in-out infinite; }
+    
+    .text-glow {
+      text-shadow: 0 0 10px rgba(139, 92, 246, 0.5), 0 0 20px rgba(139, 92, 246, 0.3);
+    }
+    
+    .shadow-neon {
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.4), 0 0 20px rgba(139, 92, 246, 0.2);
+    }
+
+    .nav-active {
+      border-bottom: 2px solid #8b5cf6;
+      color: white;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+<body class="bg-black">
+
+<main class="relative min-h-screen overflow-hidden bg-black">
+  
+  <!-- Animated Background -->
+  <div class="pointer-events-none absolute inset-0 overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-br from-purple-900/20 via-black to-black"></div>
+    <div class="absolute -left-1/4 top-0 h-[60vw] w-[60vw] rounded-full bg-purple-500/10 blur-[120px] animate-float-blob" style="animation-duration:26s"></div>
+    <div class="absolute -right-1/4 bottom-0 h-[55vw] w-[55vw] rounded-full bg-pink-500/10 blur-[140px] animate-float-blob" style="animation-duration:34s;animation-delay:-8s"></div>
+    <div class="absolute left-1/3 top-1/4 h-[35vw] w-[35vw] rounded-full bg-blue-500/10 blur-[100px] animate-float-blob" style="animation-duration:30s;animation-delay:-15s"></div>
+    <div class="absolute inset-0 animate-twinkle" style="background-image: radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.7) 50%, transparent 50%), radial-gradient(1px 1px at 70% 60%, rgba(255,255,255,0.6) 50%, transparent 50%), radial-gradient(1.5px 1.5px at 40% 80%, rgba(255,255,255,0.5) 50%, transparent 50%), radial-gradient(1px 1px at 85% 20%, rgba(255,255,255,0.6) 50%, transparent 50%), radial-gradient(1px 1px at 55% 15%, rgba(255,255,255,0.5) 50%, transparent 50%); background-repeat: repeat; background-size: 600px 600px;"></div>
+    <div class="absolute inset-0 overflow-hidden">
+      <div class="absolute -inset-y-1/2 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/10 to-transparent blur-2xl animate-sheen-sweep"></div>
+    </div>
+  </div>
+  
+  <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/85 to-black"></div>
+
+  <div class="relative z-10">
+    <header class="border-b border-white/10 bg-black/40 backdrop-blur-md">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+        <a href="#" class="text-xl font-black tracking-widest text-white" onclick="showPage('welcome')">
+          TYRONE<span class="text-purple-500 text-glow">CHEAT</span>
+        </a>
+        <nav class="flex gap-8">
+          <button onclick="showPage('support')" id="nav-support" class="text-sm font-semibold uppercase tracking-wide text-gray-400 hover:text-white transition-colors pb-1">Support</button>
+          <button onclick="showPage('dashboard')" id="nav-dashboard" class="text-sm font-semibold uppercase tracking-wide text-gray-400 hover:text-white transition-colors pb-1">Dashboard</button>
+          <button onclick="showPage('pricing')" id="nav-pricing" class="text-sm font-semibold uppercase tracking-wide text-gray-400 hover:text-white transition-colors pb-1">Pricing</button>
+        </nav>
+        <button id="loginBtn" onclick="loginWithDiscord()" class="inline-flex items-center gap-2 rounded-md bg-[#5865F2] px-5 py-2 text-xs font-bold uppercase tracking-widest text-white transition-transform hover:scale-105">
+          <i data-lucide="discord" class="h-3.5 w-3.5"></i> Login with Discord
+        </button>
+        <button id="logoutBtn" onclick="logout()" class="hidden inline-flex items-center gap-2 rounded-md border border-white/10 bg-white/5 px-5 py-2 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-white/10">
+          <i data-lucide="log-out" class="h-3.5 w-3.5"></i> Log out
+        </button>
+      </div>
+    </header>
+
+    <div class="mx-auto max-w-6xl px-6 py-12">
+      <!-- Welcome Page -->
+      <div id="welcomePage" class="space-y-12">
+        <div class="text-center animate-float-up">
+          <h1 class="text-5xl md:text-7xl font-black uppercase text-white mb-4">TYRONE <span class="text-purple-500 text-glow">CHEAT</span></h1>
+          <p class="text-gray-400 text-lg max-w-2xl mx-auto">The most advanced and undetected FiveM cheat on the market. Aimbot, ESP, Vehicle mods, and more.</p>
+          <div class="mt-8 flex gap-4 justify-center">
+            <button onclick="showPage('pricing')" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-md uppercase tracking-wider transition-all hover:scale-105">Get Access</button>
+            <button onclick="showPage('dashboard')" class="border border-purple-500 text-purple-500 hover:bg-purple-500/10 font-bold py-3 px-8 rounded-md uppercase tracking-wider transition-all">Dashboard</button>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6 mt-12">
+          <div class="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md text-center hover:border-purple-500/40 transition-all">
+            <i data-lucide="target" class="h-12 w-12 text-purple-500 mx-auto mb-4"></i>
+            <h3 class="text-xl font-bold text-white mb-2">Aimbot</h3>
+            <p class="text-gray-400 text-sm">Silent aim, smooth aiming, bone selection, and customizable FOV.</p>
+          </div>
+          <div class="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md text-center hover:border-purple-500/40 transition-all">
+            <i data-lucide="eye" class="h-12 w-12 text-purple-500 mx-auto mb-4"></i>
+            <h3 class="text-xl font-bold text-white mb-2">ESP</h3>
+            <p class="text-gray-400 text-sm">Box ESP, skeleton, distance, weapons, health bars, and loot.</p>
+          </div>
+          <div class="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md text-center hover:border-purple-500/40 transition-all">
+            <i data-lucide="car" class="h-12 w-12 text-purple-500 mx-auto mb-4"></i>
+            <h3 class="text-xl font-bold text-white mb-2">Vehicle Mods</h3>
+            <p class="text-gray-400 text-sm">God mode, speed boost, teleport, and vehicle spawner.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard Page -->
+      <div id="dashboardPage" class="hidden space-y-8">
+        <!-- Loading State -->
+        <div id="dashboardLoading" class="text-center py-12">
+          <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-purple-500"></div>
+          <p class="text-gray-400 mt-4">Loading your dashboard...</p>
+        </div>
+        
+        <!-- Dashboard Content (hidden until loaded) -->
+        <div id="dashboardContent" class="hidden space-y-8">
+          <!-- Profile Hero -->
+          <div class="flex animate-float-up flex-col items-center gap-6 rounded-2xl border border-white/10 bg-white/5 p-8 backdrop-blur-md sm:flex-row sm:items-center">
+            <div class="relative">
+              <img id="userAvatar" src="" class="h-24 w-24 rounded-full border-2 border-purple-500/40 object-cover hidden">
+              <div id="userAvatarFallback" class="flex h-24 w-24 items-center justify-center rounded-full border-2 border-purple-500/40 bg-white/10 text-3xl font-black text-white">
+                G
+              </div>
+              <span class="absolute bottom-1 right-1 h-4 w-4 rounded-full border-2 border-black bg-green-500"></span>
+            </div>
+            <div class="flex-1 text-center sm:text-left">
+              <h1 class="text-3xl font-black uppercase text-white" id="displayName">Loading...</h1>
+              <p class="mt-1 text-sm text-gray-400" id="username">@loading</p>
+              <div class="mt-2 flex items-center justify-center gap-2 sm:justify-start">
+                <span class="text-xs text-gray-400">ID: <span class="font-mono" id="discordId">---</span></span>
+                <button onclick="copyId()" class="inline-flex items-center gap-1 rounded border border-white/10 px-1.5 py-0.5 text-[10px] uppercase text-gray-400 transition-colors hover:text-white">
+                  <i data-lucide="copy" class="h-3 w-3"></i> <span id="copyText">Copy</span>
+                </button>
+              </div>
+            </div>
+            <span id="userRoleBadge" class="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-white">
+              <i data-lucide="crown" class="h-3.5 w-3.5"></i> Member
+            </span>
+          </div>
+
+          <!-- Quick Stats -->
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="rounded-xl border border-white/10 bg-white/5 p-5 backdrop-blur-md transition-colors hover:border-purple-500/40">
+              <i data-lucide="shield-check" class="h-5 w-5 text-green-500"></i>
+              <p class="mt-3 text-xs font-bold uppercase tracking-widest text-gray-400">STATUS</p>
+              <p class="mt-1 text-xl font-black text-white">Undetected</p>
+            </div>
+            <div class="rounded-xl border border-white/10 bg-white/5 p-5 backdrop-blur-md transition-colors hover:border-purple-500/40">
+              <i data-lucide="activity" class="h-5 w-5 text-purple-500"></i>
+              <p class="mt-3 text-xs font-bold uppercase tracking-widest text-gray-400">UPTIME</p>
+              <p class="mt-1 text-xl font-black text-white">99.9%</p>
+            </div>
+            <div class="rounded-xl border border-white/10 bg-white/5 p-5 backdrop-blur-md transition-colors hover:border-purple-500/40">
+              <i data-lucide="clock" class="h-5 w-5 text-purple-500"></i>
+              <p class="mt-3 text-xs font-bold uppercase tracking-widest text-gray-400">LAST UPDATED</p>
+              <p class="mt-1 text-xl font-black text-white">Today</p>
+            </div>
+            <div class="rounded-xl border border-white/10 bg-white/5 p-5 backdrop-blur-md transition-colors hover:border-purple-500/40">
+              <i data-lucide="cpu" class="h-5 w-5 text-purple-500"></i>
+              <p class="mt-3 text-xs font-bold uppercase tracking-widest text-gray-400">BUILD</p>
+              <p class="mt-1 text-xl font-black text-white">v4.2.0</p>
+            </div>
+          </div>
+
+          <!-- Main Grid -->
+          <div class="grid gap-6 lg:grid-cols-3">
+            <div class="lg:col-span-2 rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md">
+              <div class="mb-4 flex items-center gap-2">
+                <i data-lucide="crown" class="h-4 w-4 text-purple-500"></i>
+                <h2 class="text-sm font-bold uppercase tracking-widest text-white">Subscription</h2>
+              </div>
+              <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p class="text-sm text-gray-400" id="planLabel">Current plan</p>
+                  <p class="text-2xl font-black uppercase text-white" id="planStatus">No active license</p>
+                  <p class="mt-1 text-xs text-gray-400" id="planMessage">Activate a plan to unlock downloads and updates.</p>
+                </div>
+                <button onclick="showPage('pricing')" class="inline-flex items-center justify-center rounded-md bg-purple-600 px-6 py-3 text-sm font-bold uppercase tracking-widest text-white transition-transform hover:scale-105" id="accessButton">
+                  Get Access
+                </button>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md">
+              <div class="mb-4 flex items-center gap-2">
+                <i data-lucide="key-round" class="h-4 w-4 text-purple-500"></i>
+                <h2 class="text-sm font-bold uppercase tracking-widest text-white">License Key</h2>
+              </div>
+              <div class="flex items-center justify-between gap-2 rounded-md border border-dashed border-white/10 bg-black/60 px-4 py-3">
+                <span class="truncate font-mono text-sm text-gray-400" id="licenseKeyDisplay">— — — — —</span>
+                <i data-lucide="key-round" class="h-4 w-4 shrink-0 text-gray-400"></i>
+              </div>
+              <p class="mt-3 text-xs text-gray-400">Your key appears here once a plan is active.</p>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div class="block rounded-xl border border-white/10 bg-white/5 p-5 backdrop-blur-md" id="downloadLoaderCard">
+              <i data-lucide="download" class="h-5 w-5 text-purple-500"></i>
+              <div class="mt-3">
+                <p class="text-sm font-bold uppercase tracking-widest text-white">Download Loader</p>
+                <p class="mt-1 text-xs text-gray-400">Get the latest secure build</p>
+              </div>
+            </div>
+            <a href="https://discord.gg/tyronecheat" target="_blank" class="block rounded-xl border border-white/10 bg-white/5 p-5 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-purple-500/40">
+              <i data-lucide="life-buoy" class="h-5 w-5 text-purple-500"></i>
+              <div class="mt-3">
+                <p class="text-sm font-bold uppercase tracking-widest text-white">Support</p>
+                <p class="mt-1 text-xs text-gray-400">Open a ticket on Discord</p>
+              </div>
+            </a>
+            <div class="block rounded-xl border border-white/10 bg-white/5 p-5 backdrop-blur-md">
+              <i data-lucide="shield-check" class="h-5 w-5 text-purple-500"></i>
+              <div class="mt-3">
+                <p class="text-sm font-bold uppercase tracking-widest text-white">Anti-Cheat Status</p>
+                <p class="mt-1 text-xs text-gray-400">All systems operational</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pricing Page -->
+      <div id="pricingPage" class="hidden space-y-8">
+        <div class="text-center animate-float-up">
+          <h2 class="text-4xl md:text-5xl font-black uppercase text-white mb-4">Choose Your <span class="text-purple-500">Plan</span></h2>
+          <p class="text-gray-400 max-w-2xl mx-auto">Select the perfect plan for your needs. All plans include lifetime access and updates.</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8 mt-8">
+          <!-- Basic Plan -->
+          <div class="rounded-2xl border border-white/10 bg-white/5 p-8 backdrop-blur-md hover:border-purple-500/40 transition-all hover:-translate-y-2">
+            <h3 class="text-2xl font-bold text-white mb-2">Basic</h3>
+            <p class="text-gray-400 text-sm mb-4">Essential features for casual players</p>
+            <p class="text-4xl font-black text-white mb-6">$19<span class="text-sm text-gray-400">/lifetime</span></p>
+            <ul class="space-y-3 mb-8">
+              <li class="flex items-center gap-2 text-gray-300"><i data-lucide="check" class="h-4 w-4 text-green-500"></i> Aimbot</li>
+              <li class="flex items-center gap-2 text-gray-300"><i data-lucide="check" class="h-4 w-4 text-green-500"></i> Basic ESP</li>
+              <li class="flex items-center gap-2 text-gray-300"><i data-lucide="check" class="h-4 w-4 text-green-500"></i> Vehicle Spawner</li>
+              <li class="flex items-center gap-2 text-gray-400"><i data-lucide="x" class="h-4 w-4"></i> God Mode</li>
+              <li class="flex items-center gap-2 text-gray-400"><i data-lucide="x" class="h-4 w-4"></i> Priority Support</li>
+            </ul>
+            <button onclick="selectPlan('basic')" class="w-full py-3 rounded-md border border-purple-500 text-purple-500 hover:bg-purple-500/10 font-bold uppercase tracking-wider transition-all">Select Plan</button>
+          </div>
+
+          <!-- Pro Plan -->
+          <div class="rounded-2xl border-2 border-purple-500 bg-white/5 p-8 backdrop-blur-md relative hover:-translate-y-2 transition-all">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-purple-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Most Popular</div>
+            <h3 class="text-2xl font-bold text-white mb-2">Pro</h3>
+            <p class="text-gray-400 text-sm mb-4">Full feature set for serious players</p>
+            <p class="text-4xl font-black text-white mb-6">$39<span class="text-sm text-gray-400">/lifetime</span></p>
+            <ul class="space-y-3 mb-8">
+              <li class="flex items-center gap-2 text-gray-300"><i data-lucide="check" class="h-4 w-4 text-green-500"></i> Everything in Basic</li>
+              <li class="flex items-center gap-2 text-gray-300"><i data-lucide="check" class="h-4 w-4 text-green-500"></i> Full ESP + Skeletons</li>
+              <li class="flex items-center gap-2 text-gray-300"><i data-lucide="check" class="h-4 w-4 text-green-500"></i> God Mode</li>
+              <li class="flex items-center gap-2 text-gray-300"><i data-lucide="check" class="h-4 w-4 text-green-500"></i> Speed Boost / Teleport</li>
+              <li class="flex items-center gap-2 text-gray-300"><i data-lucide="check" class="h-4 w-4 text-green-500"></i> Priority Support</li>
+            </ul>
+            <button onclick="selectPlan('pro')" class="w-full py-3 rounded-md bg-purple-600 text-white font-bold uppercase tracking-wider transition-all hover:bg-purple-700">Select Plan</button>
+          </div>
+
+          <!-- VIP Plan -->
+          <div class="rounded-2xl border border-white/10 bg-white/5 p-8 backdrop-blur-md hover:border-purple-500/40 transition-all hover:-translate-y-2">
+            <h3 class="text-2xl font-bold text-white mb-2">VIP</h3>
+            <p class="text-gray-400 text-sm mb-4">Ultimate experience for hardcore users</p>
+            <p class="text-4xl font-black text-white mb-6">$69<span class="text-sm text-gray-400">/lifetime</span></p>
+            <ul class="space-y-3 mb-8">
+              <li class="flex items-center gap-2 text-gray-300"><i data-lucide="check" class="h-4 w-4 text-green-500"></i> Everything in Pro</li>
+              <li class="flex items-center gap-2 text-gray-300"><i data-lucide="check" class="h-4 w-4 text-green-500"></i> Private Build</li>
+              <li class="flex items-center gap-2 text-gray-300"><i data-lucide="check" class="h-4 w-4 text-green-500"></i> Early Updates</li>
+              <li class="flex items-center gap-2 text-gray-300"><i data-lucide="check" class="h-4 w-4 text-green-500"></i> Exclusive Features</li>
+              <li class="flex items-center gap-2 text-gray-300"><i data-lucide="check" class="h-4 w-4 text-green-500"></i> 24/7 VIP Support</li>
+            </ul>
+            <button onclick="selectPlan('vip')" class="w-full py-3 rounded-md border border-purple-500 text-purple-500 hover:bg-purple-500/10 font-bold uppercase tracking-wider transition-all">Select Plan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Support Page -->
+      <div id="supportPage" class="hidden space-y-8">
+        <div class="text-center animate-float-up">
+          <h2 class="text-4xl md:text-5xl font-black uppercase text-white mb-4">Support <span class="text-purple-500">Center</span></h2>
+          <p class="text-gray-400 max-w-2xl mx-auto">Need help? We're here 24/7 to assist you with any issues or questions.</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8 mt-8">
+          <div class="rounded-2xl border border-white/10 bg-white/5 p-8 backdrop-blur-md">
+            <i data-lucide="discord" class="h-12 w-12 text-purple-500 mb-4"></i>
+            <h3 class="text-2xl font-bold text-white mb-2">Discord Support</h3>
+            <p class="text-gray-400 mb-4">Join our Discord server for live chat support and community help.</p>
+            <button onclick="window.open('https://discord.gg/tyronecheat', '_blank')" class="inline-flex items-center gap-2 bg-[#5865F2] text-white px-6 py-3 rounded-md font-bold uppercase tracking-wider hover:scale-105 transition-all">
+              <i data-lucide="discord" class="h-4 w-4"></i> Join Discord
+            </button>
+          </div>
+
+          <div class="rounded-2xl border border-white/10 bg-white/5 p-8 backdrop-blur-md">
+            <i data-lucide="mail" class="h-12 w-12 text-purple-500 mb-4"></i>
+            <h3 class="text-2xl font-bold text-white mb-2">Email Support</h3>
+            <p class="text-gray-400 mb-4">Send us an email and we'll respond within 24 hours.</p>
+            <a href="mailto:support@tyronecheat.com" class="inline-flex items-center gap-2 border border-purple-500 text-purple-500 px-6 py-3 rounded-md font-bold uppercase tracking-wider hover:bg-purple-500/10 transition-all">
+              <i data-lucide="mail" class="h-4 w-4"></i> support@tyronecheat.com
+            </a>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-8 backdrop-blur-md">
+          <h3 class="text-xl font-bold text-white mb-4">Frequently Asked Questions</h3>
+          <div class="space-y-4">
+            <div>
+              <p class="text-white font-semibold">Is the cheat detected?</p>
+              <p class="text-gray-400 text-sm">No, our cheat has been undetected for over 2 years with daily updates.</p>
+            </div>
+            <div>
+              <p class="text-white font-semibold">How do I install the loader?</p>
+              <p class="text-gray-400 text-sm">After purchasing, download the loader from your dashboard and run as administrator.</p>
+            </div>
+            <div>
+              <p class="text-white font-semibold">What FiveM versions are supported?</p>
+              <p class="text-gray-400 text-sm">We support all latest FiveM builds and update within 24 hours of any game patch.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  lucide.createIcons();
+
+  // Discord OAuth2 Configuration
+  // IMPORTANT: Replace these with your actual Discord Application credentials
+  const DISCORD_CLIENT_ID = 'YOUR_DISCORD_CLIENT_ID_HERE';
+  const DISCORD_REDIRECT_URI = encodeURIComponent(window.location.origin + window.location.pathname);
+  const DISCORD_OAUTH_URL = `https://discord.com/api/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&redirect_uri=${DISCORD_REDIRECT_URI}&response_type=token&scope=identify`;
+
+  // User state
+  let isLoggedIn = false;
+  let currentUser = {
+    id: null,
+    username: null,
+    globalName: null,
+    avatar: null,
+    plan: 'none',
+    licenseKey: null
+  };
+
+  // Check URL hash for Discord OAuth2 token
+  function checkDiscordAuth() {
+    const hash = window.location.hash.substring(1);
+    const params = new URLSearchParams(hash);
+    const accessToken = params.get('access_token');
+    
+    if (accessToken) {
+      // Clear the hash from URL
+      window.location.hash = '';
+      // Fetch user data from Discord
+      fetchDiscordUser(accessToken);
+    } else {
+      // Check if user is stored in localStorage
+      const storedUser = localStorage.getItem('tyrone_user');
+      if (storedUser) {
+        const userData = JSON.parse(storedUser);
+        currentUser = userData;
+        isLoggedIn = true;
+        updateUIForLogin();
+        lucide.createIcons();
+      }
+    }
+  }
+
+  async function fetchDiscordUser(token) {
+    try {
+      const response = await fetch('https://discord.com/api/users/@me', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      
+      if (response.ok) {
+        const userData = await response.json();
+        
+        // Fetch user guilds to check admin status (optional)
+        const guildsResponse = await fetch('https://discord.com/api/users/@me/guilds', {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        
+        let isAdmin = false;
+        if (guildsResponse.ok) {
+          const guilds = await guildsResponse.json();
+          // Check if user is admin of your Discord server (replace with your server ID)
+          const yourServerId = 'YOUR_DISCORD_SERVER_ID';
+          const serverMember = guilds.find(g => g.id === yourServerId);
+          if (serverMember && (serverMember.permissions & 0x8)) {
+            isAdmin = true;
+          }
+        }
+        
+        currentUser = {
+          id: userData.id,
+          username: userData.username,
+          globalName: userData.global_name || userData.username,
+          avatar: userData.avatar ? `https://cdn.discordapp.com/avatars/${userData.id}/${userData.avatar}.png` : null,
+          plan: 'none',
+          licenseKey: null,
+          isAdmin: isAdmin
+        };
+        
+        isLoggedIn = true;
+        
+        // Save to localStorage
+        localStorage.setItem('tyrone_user', JSON.stringify(currentUser));
+        
+        updateUIForLogin();
+        showPage('dashboard');
+        lucide.createIcons();
+      } else {
+        console.error('Failed to fetch Discord user');
+        loginWithDiscord();
+      }
+    } catch (error) {
+      console.error('Discord auth error:', error);
+      loginWithDiscord();
+    }
+  }
+
+  function loginWithDiscord() {
+    window.location.href = DISCORD_OAUTH_URL;
+  }
+
+  function logout() {
+    isLoggedIn = false;
+    currentUser = {
+      id: null,
+      username: null,
+      globalName: null,
+      avatar: null,
+      plan: 'none',
+      licenseKey: null,
+      isAdmin: false
+    };
+    localStorage.removeItem('tyrone_user');
+    updateUIForLogin();
+    showPage('welcome');
+    lucide.createIcons();
+  }
+
+  function updateUIForLogin() {
+    const loginBtn = document.getElementById('loginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const dashboardLoading = document.getElementById('dashboardLoading');
+    const dashboardContent = document.getElementById('dashboardContent');
+    
+    if (isLoggedIn) {
+      loginBtn.classList.add('hidden');
+      logoutBtn.classList.remove('hidden');
+      
+      // Update dashboard content with user data
+      const displayName = document.getElementById('displayName');
+      const usernameSpan = document.getElementById('username');
+      const discordIdSpan = document.getElementById('discordId');
+      const userAvatar = document.getElementById('userAvatar');
+      const userAvatarFallback = document.getElementById('userAvatarFallback');
+      const userRoleBadge = document.getElementById('userRoleBadge');
+      const planStatus = document.getElementById('planStatus');
+      const planMessage = document.getElementById('planMessage');
+      const licenseKeyDisplay = document.getElementById('licenseKeyDisplay');
+      const accessButton = document.getElementById('accessButton');
+      const downloadLoaderCard = document.getElementById('downloadLoaderCard');
+      
+      if (displayName) displayName.textContent = currentUser.globalName || currentUser.username;
+      if (usernameSpan) usernameSpan.textContent = '@' + currentUser.username;
+      if (discordIdSpan) discordIdSpan.textContent = currentUser.id;
+      
+      if (currentUser.avatar && userAvatar) {
+        userAvatar.src = currentUser.avatar;
+        userAvatar.classList.remove('hidden');
+        if (userAvatarFallback) userAvatarFallback.classList.add('hidden');
+      } else if (userAvatarFallback) {
+        userAvatarFallback.classList.remove('hidden');
+        if (userAvatar) userAvatar.classList.add('hidden');
+        userAvatarFallback.textContent = (currentUser.globalName || currentUser.username || '?').charAt(0).toUpperCase();
+      }
+      
+      if (currentUser.plan === 'none') {
+        if (planStatus) planStatus.textContent = 'No active license';
+        if (planMessage) planMessage.textContent = 'Activate a plan to unlock downloads and updates.';
+        if (licenseKeyDisplay) licenseKeyDisplay.textContent = '— — — — —';
+        if (downloadLoaderCard) downloadLoaderCard.classList.add('opacity-50', 'cursor-not-allowed');
+        if (accessButton) accessButton.classList.remove('hidden');
+        if (userRoleBadge) userRoleBadge.innerHTML = '<i data-lucide="crown" class="h-3.5 w-3.5"></i> Member';
+      } else {
+        if (planStatus) planStatus.textContent
